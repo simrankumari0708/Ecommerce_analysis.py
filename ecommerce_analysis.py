@@ -1,0 +1,416 @@
+
+# E-COMMERCE SALES & BUSINESS ANALYTICS PROJECT
+
+# Importing Required Libraries
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+
+# Random seed for reproducibility
+np.random.seed(42)
+
+# Create folder for charts
+os.makedirs("charts", exist_ok=True)
+
+print("All libraries imported successfully!")
+print("Project started successfully!")
+
+# ==========================================
+# PART 2: CREATE E-COMMERCE DATASET
+# ==========================================
+
+# Product information
+
+products = {
+    "Laptop": ("Electronics", 55000, 42000),
+    "Mobile": ("Electronics", 25000, 18000),
+    "Headphones": ("Electronics", 2500, 1200),
+    "Keyboard": ("Accessories", 1500, 700),
+    "Mouse": ("Accessories", 800, 300),
+    "Shoes": ("Fashion", 3000, 1400),
+    "Watch": ("Fashion", 4500, 2200),
+    "Bag": ("Fashion", 2000, 900),
+    "Chair": ("Furniture", 7000, 4500),
+    "Table": ("Furniture", 9000, 6000)
+}
+
+# Total 1200 orders
+
+n = 1200
+
+# Generate random products
+product_names = np.random.choice(
+    list(products.keys()), n
+)
+
+# Generate categories
+categories = [
+    products[p][0] for p in product_names
+]
+
+# Generate prices
+unit_prices = np.array([
+    products[p][1] for p in product_names
+])
+
+unit_costs = np.array([
+    products[p][2] for p in product_names
+])
+
+# Generate quantity
+quantity = np.random.randint(1, 6, n)
+
+# Generate discount
+discount = np.random.choice(
+    [0, 5, 10, 15, 20], n
+)
+
+# Generate dates
+dates = pd.to_datetime(
+    np.random.choice(
+        pd.date_range("2025-01-01", "2025-12-31"),
+        n
+    )
+)
+
+# Calculate revenue
+revenue = quantity * unit_prices * (
+    1 - discount / 100
+)
+
+# Calculate cost
+cost = quantity * unit_costs
+
+# Calculate profit
+profit = revenue - cost
+
+# Create DataFrame
+data = pd.DataFrame({
+
+    "Order_ID": np.arange(1001, 1001 + n),
+
+    "Date": dates,
+
+    "Customer_ID": np.random.randint(100, 350, n),
+
+    "Product": product_names,
+
+    "Category": categories,
+
+    "Quantity": quantity,
+
+    "Unit_Price": unit_prices,
+
+    "Discount": discount,
+
+    "Revenue": revenue,
+
+    "Cost": cost,
+
+    "Profit": profit,
+
+    "Region": np.random.choice(
+        ["North", "South", "East", "West"], n
+    ),
+
+    "Payment_Mode": np.random.choice(
+        ["UPI", "Credit Card", "Debit Card", "Cash"], n
+    )
+})
+
+# Save dataset as CSV
+data.to_csv("ecommerce_sales.csv", index=False)
+
+print("\nDataset created successfully!")
+
+print("\nFirst 5 Records:")
+print(data.head())
+
+print("\nDataset Shape:")
+print(data.shape)
+
+# ==========================================
+# PART 3: DATA EXPLORATION
+# ==========================================
+
+# Load CSV file
+df = pd.read_csv("ecommerce_sales.csv")
+
+# Display first 5 records
+print("\nFIRST 5 RECORDS:")
+print(df.head())
+
+# Display last 5 records
+print("\nLAST 5 RECORDS:")
+print(df.tail())
+
+# Dataset information
+print("\nDATASET INFORMATION:")
+df.info()
+
+# Statistical summary
+print("\nSTATISTICAL SUMMARY:")
+print(df.describe())
+
+# Check missing values
+print("\nMISSING VALUES:")
+print(df.isnull().sum())
+
+# Check duplicate records
+print("\nDUPLICATE RECORDS:")
+print(df.duplicated().sum())
+
+# ==========================================
+# PART 4: DATA CLEANING
+# ==========================================
+
+# Remove duplicate records
+df = df.drop_duplicates()
+
+# Convert Date column
+df["Date"] = pd.to_datetime(df["Date"])
+
+# Handle missing values
+df.fillna(0, inplace=True)
+
+print("\nDATA CLEANING COMPLETED!")
+
+print("\nFINAL DATASET SHAPE:")
+print(df.shape)
+
+# ==========================================
+# PART 5: BUSINESS PERFORMANCE ANALYSIS
+# ==========================================
+
+# Calculate total revenue
+total_revenue = df["Revenue"].sum()
+
+# Calculate total profit
+total_profit = df["Profit"].sum()
+
+# Calculate total orders
+total_orders = df["Order_ID"].nunique()
+
+# Calculate total customers
+total_customers = df["Customer_ID"].nunique()
+
+# Calculate average order value
+average_order_value = total_revenue / total_orders
+
+# Calculate profit margin
+profit_margin = (total_profit / total_revenue) * 100
+
+# Display business summary
+print("\n========== BUSINESS PERFORMANCE ==========")
+
+print("Total Revenue:", round(total_revenue, 2))
+
+print("Total Profit:", round(total_profit, 2))
+
+print("Total Orders:", total_orders)
+
+print("Total Customers:", total_customers)
+
+print("Average Order Value:", round(average_order_value, 2))
+
+print("Profit Margin:", round(profit_margin, 2), "%")
+
+print("==========================================")
+
+# ==========================================
+# PART 6: PRODUCT PERFORMANCE ANALYSIS
+# ==========================================
+
+# Total quantity sold by each product
+
+product_sales = df.groupby("Product")["Quantity"].sum()
+
+print("\n========== PRODUCT SALES ==========")
+print(product_sales.sort_values(ascending=False))
+
+
+# Revenue generated by each product
+
+product_revenue = df.groupby("Product")["Revenue"].sum()
+
+print("\n========== PRODUCT REVENUE ==========")
+print(product_revenue.sort_values(ascending=False))
+
+
+# Most selling product
+
+best_selling_product = product_sales.idxmax()
+
+print("\nBest Selling Product:", best_selling_product)
+
+
+# Highest revenue generating product
+
+top_revenue_product = product_revenue.idxmax()
+
+print("Highest Revenue Product:", top_revenue_product)
+
+
+# ==========================================
+# PART 7: CATEGORY PERFORMANCE
+# ==========================================
+
+category_revenue = df.groupby("Category")["Revenue"].sum()
+
+category_profit = df.groupby("Category")["Profit"].sum()
+
+print("\n========== CATEGORY REVENUE ==========")
+print(category_revenue.sort_values(ascending=False))
+
+print("\n========== CATEGORY PROFIT ==========")
+print(category_profit.sort_values(ascending=False))
+
+
+# Highest revenue category
+
+best_category = category_revenue.idxmax()
+
+print("\nBest Performing Category:", best_category)
+# PART 8: MONTHLY SALES ANALYSIS
+
+df["Month"] = df["Date"].dt.month
+
+monthly_sales = df.groupby("Month")["Revenue"].sum()
+
+print("\n========== MONTHLY SALES ANALYSIS ==========")
+print(monthly_sales)
+
+best_month = monthly_sales.idxmax()
+highest_monthly_revenue = monthly_sales.max()
+
+print("\nBest Sales Month:", best_month)
+print("Highest Monthly Revenue:", highest_monthly_revenue)
+# PART 9: REGIONAL SALES ANALYSIS
+
+region_sales = df.groupby("Region")["Revenue"].sum()
+
+print("\n========== REGIONAL SALES ANALYSIS ==========")
+print(region_sales.sort_values(ascending=False))
+
+best_region = region_sales.idxmax()
+highest_region_sales = region_sales.max()
+
+print("\nBest Performing Region:", best_region)
+print("Highest Regional Revenue:", highest_region_sales)
+# PART 10: MONTHLY REVENUE LINE CHART
+
+plt.figure(figsize=(10, 5))
+
+plt.plot(
+    monthly_sales.index,
+    monthly_sales.values,
+    marker="o",
+    linewidth=2
+)
+
+plt.title("Monthly Revenue Analysis - 2025")
+plt.xlabel("Month")
+plt.ylabel("Revenue (Rs.)")
+plt.xticks(range(1, 13))
+plt.grid(True)
+
+plt.tight_layout()
+plt.savefig("charts/monthly_revenue.png")
+plt.show()
+
+print("Monthly Revenue Chart Saved Successfully!")
+# PART 11: CATEGORY REVENUE BAR CHART
+
+plt.figure(figsize=(8, 5))
+
+category_revenue = df.groupby("Category")["Revenue"].sum()
+
+plt.bar(category_revenue.index, category_revenue.values)
+
+plt.title("Revenue by Category")
+plt.xlabel("Category")
+plt.ylabel("Revenue (Rs.)")
+
+plt.tight_layout()
+plt.savefig("charts/category_revenue.png")
+plt.show()
+
+print("Category Revenue Chart Saved Successfully!")
+# PART 12: TOP 10 PRODUCTS REVENUE CHART
+
+product_revenue = df.groupby("Product")["Revenue"].sum()
+
+top_10_products = product_revenue.sort_values(ascending=False).head(10)
+
+plt.figure(figsize=(10, 6))
+
+plt.barh(top_10_products.index, top_10_products.values)
+
+plt.title("Top 10 Products by Revenue")
+plt.xlabel("Revenue (Rs.)")
+plt.ylabel("Product")
+
+plt.tight_layout()
+plt.savefig("charts/top_10_products.png")
+plt.show()
+
+print("Top 10 Products Chart Saved Successfully!")
+# PART 13: REGIONAL SALES CHART
+
+region_sales = df.groupby("Region")["Revenue"].sum()
+
+plt.figure(figsize=(8, 5))
+
+plt.bar(region_sales.index, region_sales.values)
+
+plt.title("Revenue by Region")
+plt.xlabel("Region")
+plt.ylabel("Revenue (Rs.)")
+
+plt.tight_layout()
+plt.savefig("charts/regional_sales.png")
+plt.show()
+
+print("Regional Sales Chart Saved Successfully!")
+# PART 14: PAYMENT MODE REVENUE CHART
+
+payment_sales = df.groupby("Payment_Mode")["Revenue"].sum()
+
+plt.figure(figsize=(8, 5))
+
+plt.bar(payment_sales.index, payment_sales.values)
+
+plt.title("Revenue by Payment Mode")
+plt.xlabel("Payment Mode")
+plt.ylabel("Revenue (Rs.)")
+
+plt.tight_layout()
+plt.savefig("charts/payment_mode_revenue.png")
+plt.show()
+
+print("Payment Mode Chart Saved Successfully!")
+# PART 15: CORRELATION HEATMAP
+
+plt.figure(figsize=(10, 6))
+
+correlation = df[
+    ["Quantity", "Unit_Price", "Discount", "Revenue", "Cost", "Profit"]
+].corr()
+
+sns.heatmap(
+    correlation,
+    annot=True,
+    cmap="coolwarm",
+    fmt=".2f"
+)
+
+plt.title("E-commerce Sales Correlation Heatmap")
+
+plt.tight_layout()
+plt.savefig("charts/correlation_heatmap.png")
+plt.show()
+
+print("Correlation Heatmap Saved Successfully!")
